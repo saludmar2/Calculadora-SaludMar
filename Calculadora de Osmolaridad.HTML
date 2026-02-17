@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Osmolaridad y Sueros</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #a7ffeb, #e1f5fe);
+      color: #333;
+      margin: 0;
+      padding: 20px;
+    }
+    h2 {
+      text-align: center;
+      color: #004d40;
+      margin-bottom: 20px;
+      font-size: 26px;
+    }
+    .container {
+      max-width: 550px;
+      margin: auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+      animation: fadeIn 1s ease-in-out;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+      color: #006064;
+    }
+    .referencia {
+      font-size: 12px;
+      color: #555;
+      margin-left: 5px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border: 2px solid #80deea;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+    }
+    input:focus {
+      border-color: #0097a7;
+      outline: none;
+    }
+    button {
+      margin-top: 25px;
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #26c6da, #0097a7);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #00acc1, #00838f);
+    }
+    .resultado {
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 10px;
+      font-weight: bold;
+      text-align: center;
+      font-size: 15px;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+    .hipotonico { background: #ffebee; color: #c62828; }
+    .isotonico { background: #e8f5e9; color: #2e7d32; }
+    .hipertonico { background: #e3f2fd; color: #1565c0; }
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      font-size: 13px;
+      color: #004d40;
+      font-weight: bold;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h2>💧 Calculadora de Osmolaridad y Orientación de Sueros</h2>
+  <div class="container">
+    <label>Sodio (Na⁺) [mEq/L]: <span class="referencia">(Normal: 135–145)</span>
+      <input type="number" id="na">
+    </label>
+    <label>Cloro (Cl⁻) [mEq/L]: <span class="referencia">(Normal: 98–106)</span>
+      <input type="number" id="cl">
+    </label>
+    <label>Glucosa [mg/dL]: <span class="referencia">(Normal: 70–100 ayunas)</span>
+      <input type="number" id="glucosa">
+    </label>
+    <label>Urea [mg/dL]: <span class="referencia">(Normal: 7–20)</span>
+      <input type="number" id="urea">
+    </label>
+    
+    <button onclick="calcular()">Calcular Osmolaridad</button>
+    
+    <div class="resultado" id="resultado"></div>
+    <div class="resultado" id="orientacion"></div>
+  </div>
+
+  <div class="footer">
+    Aplicación hecha por el Lic. Arnold Martínez - Salud-MAR
+  </div>
+
+  <script>
+    function calcular() {
+      let na = parseFloat(document.getElementById("na").value);
+      let cl = parseFloat(document.getElementById("cl").value);
+      let glucosa = parseFloat(document.getElementById("glucosa").value);
+      let urea = parseFloat(document.getElementById("urea").value);
+
+      if (isNaN(na) || isNaN(cl) || isNaN(glucosa) || isNaN(urea)) {
+        document.getElementById("resultado").innerHTML = "⚠️ Por favor ingrese todos los valores.";
+        document.getElementById("orientacion").innerHTML = "";
+        return;
+      }
+
+      // Fórmula de osmolaridad aproximada
+      let osm = (2 * na) + (glucosa / 18) + (urea / 2.8);
+
+      document.getElementById("resultado").innerHTML = 
+        "🧪 Osmolaridad calculada: " + osm.toFixed(2) + " mOsm/kg";
+
+      let mensaje = "";
+      let clase = "";
+      if (osm < 280) {
+        mensaje = "Paciente HIPOTÓNICO → riesgo de edema. 💡 Orientación: considerar soluciones hipertónicas (ej. NaCl 3%).";
+        clase = "hipotonico";
+      } else if (osm >= 280 && osm <= 300) {
+        mensaje = "Paciente ISOTÓNICO → equilibrio. 💡 Orientación: soluciones isotónicas (NaCl 0,9%, Ringer Lactato).";
+        clase = "isotonico";
+      } else {
+        mensaje = "Paciente HIPERTÓNICO → riesgo de deshidratación celular. 💡 Orientación: soluciones hipotónicas (ej. NaCl 0,45%, Glucosa 5%).";
+        clase = "hipertonico";
+      }
+
+      let orientacionDiv = document.getElementById("orientacion");
+      orientacionDiv.innerHTML = mensaje;
+      orientacionDiv.className = "resultado " + clase;
+    }
+  </script>
+</body>
+</html>
